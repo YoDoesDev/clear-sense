@@ -1,9 +1,9 @@
 const express = require("express");
-const dal = require("../handlers/data/dal");
+const dal = require("../dal");
+const { ingest } = require("../handlers/rag/ingest");
 
 const router = express.Router();
 
-// Mode 2: Save a transcript to Supabase via DAL
 router.post("/save-transcript", async (req, res) => {
   try {
     const {
@@ -21,39 +21,22 @@ router.post("/save-transcript", async (req, res) => {
       });
     }
 
-    const savedDoc = await dal.set("documents", {
+    const result = await ingest({
       title,
-      source_type: "transcript",
+      sourceType: "transcript",
+      rawText: transcript,
       language,
       summary,
-      action_items,
-      raw_text: transcript,
+      actionItems: action_items,
     });
 
     res.status(201).json({
       status: "success",
-      document: savedDoc,
+      document: result.document,
+      chunkCount: result.chunkCount,
     });
   } catch (err) {
     console.error("[POST /api/save-transcript]", err);
-    res.status(500).json({ status: "error", message: err.message });
-  }
-});
-
-// Bonus: Fetch all saved transcripts via DAL
-router.get("/transcripts", async (req, res) => {
-  try {
-    const transcripts = await dal.list("documents", {
-      source_type: "transcript",
-    });
-
-    res.json({
-      status: "success",
-      count: transcripts.length,
-      transcripts,
-    });
-  } catch (err) {
-    console.error("[GET /api/transcripts]", err);
     res.status(500).json({ status: "error", message: err.message });
   }
 });
