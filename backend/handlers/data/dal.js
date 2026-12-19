@@ -1,5 +1,5 @@
-const { supabase } = require("./database");
-const { getSchema, validateRecord } = require("./schemas");
+const { supabase } = require("../../middleware/database.js");
+const { getSchema, validateRecord } = require("./schemas.js");
 
 /**
  * Fetch a single record by primary key (defaults to `id`).
