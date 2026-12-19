@@ -2,7 +2,7 @@
   "name": "tc3-accessible-backend",
   "version": "1.0.0",
   "description": "Node.js + Express backend for Mode 1 (Read it for me) and Mode 2 (Hear it for me) with Supabase pgvector and Gemini API",
-  "main": "server.js",
+  "main": "index.js",
   "type": "commonjs",
   "scripts": {
     "start": "node index.js",
