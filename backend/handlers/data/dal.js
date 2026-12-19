@@ -1,4 +1,4 @@
-const { supabase } = require("../../middleware/database.js");
+const { supabase } = require("../../middleware-and-services/database.js");
 const { getSchema, validateRecord } = require("./schemas.js");
 
 /**
