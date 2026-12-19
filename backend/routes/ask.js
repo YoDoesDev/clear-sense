@@ -1,7 +1,7 @@
 const express = require("express");
-const dal = require("../dal");
-const { ai, embedText, GENERATION_MODEL } = require("../services/gemini");
-const { buildAskPrompt } = require("../services/prompt");
+const dal = require("../handers/data/dal");
+const { ai, embedText, GENERATION_MODEL } = require("../middleware-and-services/gemini");
+const { buildAskPrompt } = require("../data/prompt");
 
 const router = express.Router();
 
