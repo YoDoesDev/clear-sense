@@ -1,5 +1,5 @@
 const express = require("express");
-const dal = require("../dal");
+const dal = require("../handlers/data/dal");
 
 const router = express.Router();
 
