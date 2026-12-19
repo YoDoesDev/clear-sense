@@ -21,8 +21,12 @@ router.post("/ask", async (req, res) => {
       });
     }
 
-    const queryEmbedding = await embedText(question.trim());
+    const cleanQuestion = String(question).trim();
 
+    // 1. Embed the user's question
+    const queryEmbedding = await embedText(cleanQuestion);
+
+    // 2. Retrieve matching chunks from Supabase via DAL
     const matches = await dal.matchChunks({
       queryEmbedding,
       matchThreshold: 0.3,
@@ -31,12 +35,14 @@ router.post("/ask", async (req, res) => {
       filterSourceType: sourceType,
     });
 
+    // 3. Build bilingual/script-aware RAG prompt
     const prompt = buildAskPrompt({
-      question: question.trim(),
+      question: cleanQuestion,
       language,
       matches,
     });
 
+    // 4. Generate structured JSON response
     const completion = await ai.models.generateContent({
       model: GENERATION_MODEL,
       contents: prompt,
@@ -45,16 +51,25 @@ router.post("/ask", async (req, res) => {
       },
     });
 
-    const parsed = JSON.parse(completion.text);
+    let parsed = {};
+    try {
+      parsed = JSON.parse(completion.text);
+    } catch {
+      parsed = {
+        speak: completion.text || "",
+        display_roman: "",
+        display: completion.text || "",
+      };
+    }
 
     return res.json({
       status: "success",
       language,
-      question: question.trim(),
+      question: cleanQuestion,
       speak: parsed.speak ?? "",
       display_roman: parsed.display_roman ?? "",
       display: parsed.display ?? "",
-      sources: matches.map((m) => ({
+      sources: (matches || []).map((m) => ({
         document_id: m.document_id,
         chunk_index: m.chunk_index,
         similarity: m.similarity,
