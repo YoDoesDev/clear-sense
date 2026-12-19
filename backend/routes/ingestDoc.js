@@ -6,10 +6,10 @@ const { ingest } = require("../handlers/rag/ingest");
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024 }, // 8 MB
+  limits: { fileSize: 12 * 1024 * 1024 }, // 12 MB
 });
 
-async function extractTextFromImage(buffer, mimeType) {
+async function extractTextFromFile(buffer, mimeType) {
   const response = await ai.models.generateContent({
     model: GENERATION_MODEL,
     contents: [
@@ -19,7 +19,7 @@ async function extractTextFromImage(buffer, mimeType) {
           mimeType,
         },
       },
-      "Extract all visible text from this image accurately. Return only the extracted text with no commentary.",
+      "Extract all readable text from this file accurately. Preserve headings, lists, and numbers without summarizing. Return only the extracted text.",
     ],
   });
 
@@ -30,38 +30,45 @@ router.post("/ingest-doc", upload.single("file"), async (req, res) => {
   try {
     const { title, language = "en-IN", rawText } = req.body || {};
     let extractedText = rawText ? String(rawText).trim() : "";
+    let sourceType = "document";
 
     if (req.file) {
-      if (!req.file.mimetype.startsWith("image/")) {
+      const isImage = req.file.mimetype.startsWith("image/");
+      const isPdf = req.file.mimetype === "application/pdf";
+
+      if (!isImage && !isPdf) {
         return res.status(400).json({
           status: "error",
-          message: "Currently only image files are supported for OCR.",
+          message: "Only image or PDF files are supported.",
         });
       }
-      extractedText = await extractTextFromImage(req.file.buffer, req.file.mimetype);
+
+      sourceType = isPdf ? "pdf" : "image";
+      extractedText = await extractTextFromFile(req.file.buffer, req.file.mimetype);
     }
 
     if (!extractedText) {
       return res.status(400).json({
         status: "error",
-        message: "Provide an image file or non-empty 'rawText'.",
+        message: "Provide an image/PDF file or non-empty 'rawText'.",
       });
     }
 
     const docTitle =
       (title && String(title).trim()) ||
       (req.file && req.file.originalname) ||
-      "Scanned Note";
+      "Scanned Document";
 
     const result = await ingest({
       title: docTitle,
-      sourceType: req.file ? "image" : "document",
+      sourceType,
       rawText: extractedText,
       language,
     });
 
     return res.status(201).json({
       status: "success",
+      sourceType,
       extractedText,
       ...result,
     });
