@@ -1,5 +1,5 @@
 const express = require("express");
-const dal = require("../handers/data/dal");
+const dal = require("../handlers/data/dal");
 const { ai, embedText, GENERATION_MODEL } = require("../middleware-and-services/gemini");
 const { buildAskPrompt } = require("../data/prompt");
 
