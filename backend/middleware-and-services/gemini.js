@@ -18,13 +18,15 @@ const GENERATION_MODEL = "gemini-2.5-flash";
  * @param {string} text
  * @returns {Promise<number[]>}
  */
-async function embedText(text) {
+ async function embedText(text) {
   const response = await ai.models.embedContent({
     model: EMBEDDING_MODEL,
     contents: text,
+    config: {
+      outputDimensionality: 768,
+    },
   });
 
-  // Handles both single embedding and embeddings array shapes
   const values =
     response.embedding?.values || response.embeddings?.[0]?.values;
 
@@ -34,7 +36,6 @@ async function embedText(text) {
 
   return values;
 }
-
 module.exports = {
   ai,
   embedText,
