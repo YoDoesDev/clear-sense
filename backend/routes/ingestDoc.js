@@ -43,7 +43,7 @@ router.post("/ingest-doc", upload.single("file"), async (req, res) => {
         });
       }
 
-      sourceType = isPdf ? "pdf" : "image";
+      sourceType = isPdf ? "document" : "image";
       extractedText = await extractTextFromFile(req.file.buffer, req.file.mimetype);
     }
 
