@@ -36,53 +36,63 @@ body[data-mode=deaf] {
 
 /* ---- Dark theme ---- */
 body[data-theme="dark"] {
-  --bg: #090E17;
-  --bg2: #101827;
-  --ink: #EEF4FB;
-  --mute: #9BB0C9;
-  --acc-d: #F59E0B;
-  --acc-t: #24190A;
-  --hi: rgba(255, 255, 255, .06);
-  --lo: rgba(0, 0, 0, .78);
-  --glass: rgba(13, 20, 33, .72);
+  --bg: #111827;
+  --bg2: #192338;
+  --ink: #F1F5F9;
+  --mute: #A8B8CE;
+  --acc-d: #FBBF24;
+  --acc-t: #3B280E;
+  --hi: rgba(255, 255, 255, .055);
+  --lo: rgba(2, 6, 14, .48);
+  --raise: 6px 6px 14px var(--lo), -4px -4px 12px var(--hi);
+  --raise-s: 3px 3px 8px var(--lo), -2px -2px 6px var(--hi);
+  --press: inset 4px 4px 10px var(--lo), inset -3px -3px 8px var(--hi);
+  --glass: rgba(22, 31, 49, .72);
 }
 
 body[data-theme="dark"][data-mode="deaf"] {
-  --acc-d: #14B8A6;
-  --acc-t: #0A2422;
+  --acc-d: #2DD4BF;
+  --acc-t: #0F2E2C;
 }
 
 body[data-theme="dark"]::before {
-  background: radial-gradient(circle, rgba(37, 99, 235, .24), transparent 70%);
-  opacity: .65;
+  background: radial-gradient(circle, rgba(59, 130, 246, .18), transparent 70%);
+  opacity: .55;
 }
 
 body[data-theme="dark"]::after {
-  opacity: .55;
+  opacity: .42;
 }
 
 body[data-theme="dark"] nav .in,
 body[data-theme="dark"] .glass,
 body[data-theme="dark"] .say,
 body[data-theme="dark"] .caps {
-  border-color: rgba(255, 255, 255, .1);
-  box-shadow: var(--raise), inset 0 1px 0 rgba(255, 255, 255, .08);
+  border-color: rgba(255, 255, 255, .08);
+  box-shadow: var(--raise), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+body[data-theme="dark"] .badge {
+  background: var(--bg2);
+  color: var(--acc-d);
 }
 
 body[data-theme="dark"] button,
 body[data-theme="dark"] .btn {
-  box-shadow: 3px 3px 10px rgba(0, 0, 0, .45), -1px -1px 6px rgba(255, 255, 255, .06);
+  color: #0B111C;
+  box-shadow: 3px 3px 10px rgba(0, 0, 0, .35), -1px -1px 5px rgba(255, 255, 255, .05);
 }
 
 body[data-theme="dark"] button:active,
 body[data-theme="dark"] .btn:active {
-  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, .55);
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, .45);
 }
 
 body[data-theme="dark"] button.g,
 body[data-theme="dark"] .btn.g {
-  background: rgba(255, 255, 255, .05);
-  border: 1px solid rgba(255, 255, 255, .08);
+  background: var(--bg2);
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, .07);
   box-shadow: var(--raise-s);
 }
 
@@ -94,40 +104,43 @@ body[data-theme="dark"] .btn.g:active {
 body[data-theme="dark"] input[type=text],
 body[data-theme="dark"] select,
 body[data-theme="dark"] textarea {
-  background: rgba(8, 13, 22, .65);
-  border: 1px solid rgba(255, 255, 255, .07);
+  background: #0B111D;
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, .06);
 }
 
 body[data-theme="dark"] .tabs {
-  background: rgba(8, 13, 22, .55);
+  background: #0B111D;
+}
+
+body[data-theme="dark"] .tabs button {
+  color: var(--mute);
 }
 
 body[data-theme="dark"] .tabs button[aria-selected=true] {
   background: var(--bg2);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .09);
 }
 
 body[data-theme="dark"] .drop,
 body[data-theme="dark"] .out {
-  background: rgba(8, 13, 22, .45);
+  background: #0C1320;
 }
 
 body[data-theme="dark"] .orb {
-  box-shadow: var(--raise), inset -8px -10px 20px rgba(0, 0, 0, .5), inset 6px 8px 14px rgba(255, 255, 255, .22);
+  box-shadow: var(--raise), inset -8px -10px 18px rgba(0, 0, 0, .38), inset 6px 8px 14px rgba(255, 255, 255, .24);
 }
 
 body[data-theme="dark"] .src {
-  border-top-color: rgba(255, 255, 255, .08);
+  border-top-color: rgba(255, 255, 255, .07);
 }
 
 body[data-theme="dark"] .err {
-  background: rgba(194, 59, 59, .18);
-  color: #FCA5A5;
-  border: 1px solid rgba(252, 165, 165, .25);
+  background: rgba(194, 59, 59, .2);
+  color: #FECACA;
+  border: 1px solid rgba(254, 202, 202, .25);
 }
-
-
 * {
   box-sizing: border-box
 }
