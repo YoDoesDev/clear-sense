@@ -2,7 +2,7 @@ import { $ } from '../core/dom.js';
 import { esc } from '../core/dom.js';
 import { api } from '../core/api.js';
 import { addDoc, cfg, langOpts } from '../core/storage.js';
-import { busy } from '../core/format.js';
+import { busy, cleanOcrText } from '../core/format.js';
 import { I } from '../components/icons.js';
 import { head } from '../components/page-header.js';
 import { orb, toast } from '../components/ui.js';
@@ -83,13 +83,14 @@ export function renderRead(element) {
 
     try {
       const response = await api('/api/ingest-doc', options);
+      const cleanedText = cleanOcrText(response.extractedText);
       const document = {
         id: response.document.id,
         title: response.document.title,
         source_type: response.sourceType,
         language,
         created_at: response.document.created_at,
-        text: response.extractedText.slice(0, 60000),
+        text: cleanedText.slice(0, 60000),
         chunks: response.chunkCount
       };
       addDoc(document);
