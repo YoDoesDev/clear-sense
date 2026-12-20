@@ -8,6 +8,10 @@ import { head } from '../components/page-header.js';
 import { orb, toast } from '../components/ui.js';
 import { listenBtn, tts } from '../services/speech.js';
 
+/**
+ * Render the document ingestion view. A route-local key listener and cleanup
+ * prevent speech from continuing after the user leaves this page.
+ */
 export function renderRead(element) {
   let file = null;
   let mode = 'file';

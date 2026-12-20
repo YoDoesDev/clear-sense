@@ -44,7 +44,8 @@ function pushLog(level, args) {
   }
 }
 
-// Intercept console methods once so existing logs also show up in /logs
+// Install the console bridge once, because hot reload or repeated module loads
+// must not wrap console methods more than once.
 const originalLog = console.log.bind(console);
 const originalWarn = console.warn.bind(console);
 const originalError = console.error.bind(console);

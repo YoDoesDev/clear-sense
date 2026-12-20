@@ -7,6 +7,10 @@ import { head } from '../components/page-header.js';
 import { orb, toast, orbLive } from '../components/ui.js';
 import { SR, attachInputDiagnostics } from '../services/speech.js';
 
+/**
+ * Render live or fallback captioning. Browser speech recognition is preferred;
+ * unsupported browsers record audio and send it to POST /api/transcribe.
+ */
 export function renderHear(element) {
   let recorder;
   let mediaRecorder;

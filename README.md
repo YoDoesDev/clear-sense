@@ -25,5 +25,24 @@ An accessibility-focused web application built to help users read, hear, and ask
 ```text
 ├── frontend/          # Client app (Read, Hear, Ask) — see frontend/README.md
 ├── backend/           # Server, services, handlers, RAG pipeline — see backend/README.md
-├── DEVELOPMENT_LOG.md # Honest AI & human collaboration log for judges
+├── AI_AND_DEV_LOG.md  # AI and human development log
 └── README.md          # You are here
+```
+
+## Local setup
+
+The frontend is a dependency-free browser app; the backend requires Node.js 20 or newer.
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+In another terminal:
+
+```bash
+cd frontend
+npm start
+```

@@ -1,5 +1,8 @@
 import { cfg } from './storage.js';
 
+/**
+ * Call the configured Clear Sense API and normalize transport and server errors.
+ */
 export async function api(path, options = {}) {
   let response;
   try {

@@ -10,6 +10,8 @@ export const SR = typeof window !== 'undefined'
 
 export const tts = {
   id: 0,
+  // Split text into sentences so that pauses and longer utterances are
+  // predictable across browser speech engines.
   speak(text, lang, done) {
     this.stop();
     const me = ++this.id;

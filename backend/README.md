@@ -1,21 +1,24 @@
-# CleanSense Backend
+# Clear Sense Backend
 
-Backend service powering the **AccessBridge** accessibility prototype—supporting document/OCR text extraction, speech transcription fallback, saved-note storage, and grounded retrieval-augmented Q&A.
+Express service powering Clear Sense: document/OCR ingestion, saved-note storage, live-caption recording fallback, and grounded retrieval-augmented Q&A.
 
 ## Core Capabilities
 
-* **Text & Document Ingestion (`#read` flow):** Accepts uploaded photos/PDFs or pasted text, extracts readable text, saves searchable items/chunks, and supports read-aloud (`Listen` / `Stop`) workflows.
-* **Speech & Caption Support (`Hear` flow):** Supports live client-side captioning flows and provides a transcription endpoint fallback when live browser speech recognition is unavailable.
-* **Grounded Q&A (`POST /api/ask`):** Answers questions against saved notes/chunks, returns bilingual/formatted display output, and includes source citations only when grounded in matched context (suppressing citations when no relevant information is found).
+* **Text and document ingestion (`Read` flow):** Accepts uploaded photos/PDFs or pasted text, extracts readable text, and stores documents plus 768-dimensional embedding chunks.
+* **Speech and caption support (`Hear` flow):** Supports browser live captions and a recording fallback that can call `POST /api/transcribe`.
+* **Grounded Q&A (`POST /api/ask`):** Answers questions against saved notes/chunks, returns native-script, romanized, and English text, and suppresses citations for no-information responses.
 
 ## Project Structure
 
 ```text
 backend/
-├── server.js # App entry point, middleware, and route registration (or main.py / app.py)
-├── routes/ # API route handlers (/api/ask, /api/transcribe, upload/save endpoints)
-├── services/ # OCR, speech-to-text, chunk matching, and LLM/RAG helpers
-└── .env.example # Required environment variable template
+├── index.js                         # Express entry point and route registration
+├── routes/                          # HTTP API route handlers
+├── handlers/rag/                    # Text normalization, chunking, and ingestion
+├── handlers/data/                   # Schema validation and database access
+├── middleware-and-services/         # Gemini, Supabase, and request logging
+├── data/prompt.js                   # Grounded answer prompt construction
+└── package.json
 ```
 
 ## Setup & Local Development
@@ -29,10 +32,13 @@ backend/
    ```bash
    cp .env.example .env
    ```
-   Set your API keys, port, and any retrieval/similarity thresholds (such as minimum source similarity):
+   Set the provider credentials and optional server settings:
    ```env
-   PORT=3001
-   # Add your AI / OCR / speech provider keys and matching thresholds here
+   PORT=3000
+   GEMINI_API_KEY=...
+   SUPABASE_URL=...
+   SUPABASE_SERVICE_ROLE_KEY=...
+   LOG_TOKEN=optional_bearer_token
    ```
 
 3. **Run the server**
@@ -42,20 +48,19 @@ backend/
 
 ## API Overview
 
-> Update the paths and payload fields below to match your exact route definitions.
-
 ### `POST /api/ask`
 Answers a user question using saved notes/chunks.
-* **Request body:** `{ "question": "..." }` *(include session/note filters if your backend uses them)*
-* **Behavior:** Matches saved chunks, generates an answer grounded in those chunks, and returns `sources` only when grounded matches exist (returning empty/no citations when nothing relevant is found).
+* **Request body:** `{ "question": "...", "language": "hi-IN", "documentId": null, "sourceType": null }`
+* **Response:** `{ "status", "language", "question", "speak", "display_roman", "display", "sources" }`
 
 ### `POST /api/transcribe` *(if used by `Hear`)*
 Transcribes captured audio when browser live speech recognition is unavailable.
-* **Request body:** Audio payload / multipart form data.
-* **Response:** Transcript text for display in the UI.
+* **Request body:** Multipart form data containing `audio` and optional `language`.
+* **Response:** Current implementation is a placeholder and must be connected to a transcription provider before use.
 
-### Document / Note Endpoints
-* Document upload / OCR / text-save routes used by the `#read` flow to extract and store searchable text.
+### Document and transcript endpoints
+* `POST /api/ingest-doc` accepts multipart `file` or JSON `rawText`.
+* `POST /api/save-transcript` accepts `title`, `transcript`, `language`, `summary`, and `action_items`.
 
 ## Demo & Reliability Notes
 

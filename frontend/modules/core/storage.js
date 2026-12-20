@@ -9,6 +9,10 @@ export const LS = {
   set: (key, value) => localStorage.setItem('cs.' + key, JSON.stringify(value))
 };
 
+/**
+ * Merge persisted preferences with defaults. Missing preferences fall back
+ * automatically; malformed local values are handled by LS.get().
+ */
 export const cfg = () => ({
   api: 'https://clear-sense.onrender.com',
   lang: 'hi-IN',
@@ -67,6 +71,8 @@ export const langOpts = selected => LANGS
 
 export const docs = () => LS.get('docs', []);
 
+// Keep a bounded, newest-first local cache for offline page previews. This is
+// separate from the backend's authoritative document and chunk records.
 export const addDoc = document => LS.set(
   'docs',
   [document, ...docs().filter(existing => existing.id !== document.id)].slice(0, 100)
