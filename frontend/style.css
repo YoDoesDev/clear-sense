@@ -34,32 +34,102 @@ body[data-mode=deaf] {
   --acc-t: #D2F3EF
 }
 
+/* ---- Dark theme ---- */
 body[data-theme="dark"] {
-  --bg: #131C2B;
-  --bg2: #1B273B;
-  --ink: #E8F0FA;
-  --mute: #95A7C0;
-  --hi: #22314A;
-  --lo: #0B111C;
-  --glass: rgba(23, 34, 52, .68);
+  --bg: #0E1522;
+  --bg2: #152033;
+  --ink: #E6EEF8;
+  --mute: #8FA3BE;
+  --acc-d: #D97706;
+  --acc-t: #2A1E0D;
+  --hi: rgba(255, 255, 255, .07);
+  --lo: rgba(3, 6, 12, .72);
+  --raise: 6px 6px 14px var(--lo), -4px -4px 12px var(--hi);
+  --raise-s: 3px 3px 8px var(--lo), -2px -2px 7px var(--hi);
+  --press: inset 4px 4px 10px var(--lo), inset -3px -3px 8px var(--hi);
+  --glass: rgba(18, 28, 45, .64);
+}
+
+body[data-theme="dark"][data-mode="deaf"] {
+  --acc-d: #0D9488;
+  --acc-t: #0D2A29;
 }
 
 body[data-theme="dark"]::before {
-  background: radial-gradient(circle, #1E3A6E, transparent 70%);
+  background: radial-gradient(circle, rgba(37, 99, 235, .24), transparent 70%);
+  opacity: .65;
 }
 
-body[data-theme="dark"] .card,
+body[data-theme="dark"]::after {
+  opacity: .55;
+}
+
 body[data-theme="dark"] nav .in,
 body[data-theme="dark"] .glass,
 body[data-theme="dark"] .say,
 body[data-theme="dark"] .caps {
-  border-color: rgba(255, 255, 255, .08);
+  border-color: rgba(255, 255, 255, .1);
+  box-shadow: var(--raise), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+body[data-theme="dark"] button,
+body[data-theme="dark"] .btn {
+  box-shadow: 3px 3px 10px rgba(0, 0, 0, .45), -1px -1px 6px rgba(255, 255, 255, .06);
+}
+
+body[data-theme="dark"] button:active,
+body[data-theme="dark"] .btn:active {
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, .55);
+}
+
+body[data-theme="dark"] button.g,
+body[data-theme="dark"] .btn.g {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: var(--raise-s);
+}
+
+body[data-theme="dark"] button.g:active,
+body[data-theme="dark"] .btn.g:active {
+  box-shadow: var(--press);
+}
+
+body[data-theme="dark"] input[type=text],
+body[data-theme="dark"] select,
+body[data-theme="dark"] textarea {
+  background: rgba(8, 13, 22, .65);
+  border: 1px solid rgba(255, 255, 255, .07);
+}
+
+body[data-theme="dark"] .tabs {
+  background: rgba(8, 13, 22, .55);
+}
+
+body[data-theme="dark"] .tabs button[aria-selected=true] {
+  background: var(--bg2);
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+
+body[data-theme="dark"] .drop,
+body[data-theme="dark"] .out {
+  background: rgba(8, 13, 22, .45);
+}
+
+body[data-theme="dark"] .orb {
+  box-shadow: var(--raise), inset -8px -10px 20px rgba(0, 0, 0, .5), inset 6px 8px 14px rgba(255, 255, 255, .22);
+}
+
+body[data-theme="dark"] .src {
+  border-top-color: rgba(255, 255, 255, .08);
 }
 
 body[data-theme="dark"] .err {
-  background: #3B191E;
-  color: #FF9BA8;
+  background: rgba(194, 59, 59, .18);
+  color: #FCA5A5;
+  border: 1px solid rgba(252, 165, 165, .25);
 }
+
 
 * {
   box-sizing: border-box
