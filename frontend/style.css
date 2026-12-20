@@ -34,6 +34,33 @@ body[data-mode=deaf] {
   --acc-t: #D2F3EF
 }
 
+body[data-theme="dark"] {
+  --bg: #131C2B;
+  --bg2: #1B273B;
+  --ink: #E8F0FA;
+  --mute: #95A7C0;
+  --hi: #22314A;
+  --lo: #0B111C;
+  --glass: rgba(23, 34, 52, .68);
+}
+
+body[data-theme="dark"]::before {
+  background: radial-gradient(circle, #1E3A6E, transparent 70%);
+}
+
+body[data-theme="dark"] .card,
+body[data-theme="dark"] nav .in,
+body[data-theme="dark"] .glass,
+body[data-theme="dark"] .say,
+body[data-theme="dark"] .caps {
+  border-color: rgba(255, 255, 255, .08);
+}
+
+body[data-theme="dark"] .err {
+  background: #3B191E;
+  color: #FF9BA8;
+}
+
 * {
   box-sizing: border-box
 }

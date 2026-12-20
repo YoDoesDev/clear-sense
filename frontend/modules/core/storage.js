@@ -15,8 +15,38 @@ export const cfg = () => ({
   size: 1,
   auto: false,
   rate: 1,
+  theme: 'system',
   ...LS.get('cfg', {})
 });
+
+let systemThemeMq = null;
+let systemThemeListener = null;
+
+export function applyTheme(theme = cfg().theme) {
+  if (typeof document === 'undefined' || !document.body) return;
+
+  if (systemThemeMq && systemThemeListener) {
+    systemThemeMq.removeEventListener('change', systemThemeListener);
+    systemThemeListener = null;
+  }
+
+  const prefersDark = typeof window !== 'undefined' && window.matchMedia
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
+
+  const isDark = theme === 'dark' || (theme === 'system' && Boolean(prefersDark?.matches));
+  document.body.dataset.theme = isDark ? 'dark' : 'light';
+
+  if (theme === 'system' && prefersDark) {
+    systemThemeMq = prefersDark;
+    systemThemeListener = () => {
+      if (cfg().theme === 'system') {
+        document.body.dataset.theme = prefersDark.matches ? 'dark' : 'light';
+      }
+    };
+    prefersDark.addEventListener('change', systemThemeListener);
+  }
+}
 
 export const getMode = () => LS.get('mode', null);
 

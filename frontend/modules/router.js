@@ -1,5 +1,5 @@
 import { $ } from './core/dom.js';
-import { getMode, setMode } from './core/storage.js';
+import { applyTheme, getMode, setMode } from './core/storage.js';
 import { tts } from './services/speech.js';
 import { drawNav } from './components/navigation.js';
 import { openSettings } from './components/settings.js';
@@ -32,6 +32,7 @@ export function route() {
   const [name, queryString] = raw.split('?');
   const key = pages[name] ? name : 'home';
   const main = $('#main');
+  applyTheme();
   setMode(getMode());
   drawNav(key);
   cleanup = pages[key](main, new URLSearchParams(queryString || '')) || null;
@@ -42,6 +43,7 @@ export function route() {
 }
 
 export function initRouter() {
+  applyTheme();
   window.addEventListener('hashchange', route);
   window.addEventListener('keydown', event => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
