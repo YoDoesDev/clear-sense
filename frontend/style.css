@@ -36,23 +36,20 @@ body[data-mode=deaf] {
 
 /* ---- Dark theme ---- */
 body[data-theme="dark"] {
-  --bg: #0E1522;
-  --bg2: #152033;
-  --ink: #E6EEF8;
-  --mute: #8FA3BE;
-  --acc-d: #D97706;
-  --acc-t: #2A1E0D;
-  --hi: rgba(255, 255, 255, .07);
-  --lo: rgba(3, 6, 12, .72);
-  --raise: 6px 6px 14px var(--lo), -4px -4px 12px var(--hi);
-  --raise-s: 3px 3px 8px var(--lo), -2px -2px 7px var(--hi);
-  --press: inset 4px 4px 10px var(--lo), inset -3px -3px 8px var(--hi);
-  --glass: rgba(18, 28, 45, .64);
+  --bg: #090E17;
+  --bg2: #101827;
+  --ink: #EEF4FB;
+  --mute: #9BB0C9;
+  --acc-d: #F59E0B;
+  --acc-t: #24190A;
+  --hi: rgba(255, 255, 255, .06);
+  --lo: rgba(0, 0, 0, .78);
+  --glass: rgba(13, 20, 33, .72);
 }
 
 body[data-theme="dark"][data-mode="deaf"] {
-  --acc-d: #0D9488;
-  --acc-t: #0D2A29;
+  --acc-d: #14B8A6;
+  --acc-t: #0A2422;
 }
 
 body[data-theme="dark"]::before {
