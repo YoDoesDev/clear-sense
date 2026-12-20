@@ -28,14 +28,15 @@ async function extractTextFromFile(buffer, mimeType) {
     },
   });
 
-  const text = (response.text || "").trim();
-  const unclearCount = (text.match(/\[unclear\]/gi) || []).length;
+  const rawText = (response.text || "").trim();
+  const unclearCount = (rawText.match(/\[unclear\]/gi) || []).length;
 
-  if (unclearCount > 3) {
+  // Optional: only trigger if there are MANY unclear spots (e.g. 5+), otherwise keep rawText
+  if (unclearCount >= 5) {
     return "the document is unclear";
   }
 
-  return text;
+  return rawText;
 }
 
 router.post("/ingest-doc", upload.single("file"), async (req, res) => {
