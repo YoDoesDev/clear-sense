@@ -10,8 +10,11 @@ import { SR, tts, listenBtn } from '../services/speech.js';
 
 export function renderAsk(element, query) {
   const saved = docs();
+  const docTitleById = new Map(saved.map(d => [d.id, d.title]));
   const preselected = query.get('doc');
   const answers = [];
+  let microphoneRecognition;
+  let microphoneOn = false;
 
   element.innerHTML = head('Ask your notes', 'Answers come only from what you have saved. Spoken in native script, shown in Hinglish and English.') + `<div class="hero">${orb()}<p class="mute">Press <kbd>M</kbd> to ask by voice.</p></div>
   <div class="card glass"><div class="row"><div class="grow"><label for="sc" style="margin-top:0">Ask about</label><select id="sc"><option value="">Everything I saved</option><option value="type:document">All documents</option><option value="type:image">All photos</option><option value="type:transcript">All conversations</option>${saved.map(document => `<option value="doc:${document.id}" ${document.id === preselected ? 'selected' : ''}>${esc(document.title)}</option>`).join('')}</select></div>
@@ -21,8 +24,19 @@ export function renderAsk(element, query) {
 
   const questionInput = $('#q');
 
+  const formatSourceLabel = source => {
+    if (source.title) return source.title;
+    if (source.document_id && docTitleById.get(source.document_id)) {
+      return docTitleById.get(source.document_id);
+    }
+    if (typeof source.chunk_index === 'number') {
+      return `Excerpt #${source.chunk_index + 1}`;
+    }
+    return source.source_type || 'Saved note';
+  };
+
   const render = () => {
-    $('#out').innerHTML = answers.map((answer, index) => `<div class="card ans"><p class="q">${esc(answer.q)}</p><p class="speak" lang="${answer.lang.slice(0, 2)}">${esc(answer.answer)}</p><div class="row"><button class="pl" data-i="${index}"></button><button class="g cp" data-i="${index}">Copy</button></div>${answer.sources?.length ? `<details style="margin-top:.8rem"><summary>Sources (${answer.sources.length})</summary>${answer.sources.map(source => `<div class="src"><strong>${esc(source.title || source.source_type || 'Source')}</strong><p class="mute">${esc(cleanOcrText(source.content || source.text || ''))}</p></div>`).join('')}</details>` : ''}</div>`).join('');
+    $('#out').innerHTML = answers.map((answer, index) => `<div class="card ans"><p class="q">${esc(answer.q)}</p><p class="speak" lang="${answer.lang.slice(0, 2)}" style="white-space:pre-line">${esc(answer.answer)}</p><div class="row"><button class="pl" data-i="${index}"></button><button class="g cp" data-i="${index}">Copy</button></div>${answer.sources?.length ? `<details style="margin-top:.8rem"><summary>Sources (${answer.sources.length})</summary>${answer.sources.map(source => `<div class="src"><strong>${esc(formatSourceLabel(source))}</strong><p class="mute">${esc(cleanOcrText(source.content || source.text || ''))}</p></div>`).join('')}</details>` : ''}</div>`).join('');
 
     element.querySelectorAll('.pl').forEach(button => {
       const answer = answers[+button.dataset.i];
@@ -53,20 +67,19 @@ export function renderAsk(element, query) {
         body: JSON.stringify(body)
       });
       const speakText = cleanOcrText(response.speak || response.display || response.answer || response.response || '');
-      const displayText = cleanOcrText(
-        response.display
-        || [response.speak, response.display_roman].filter(Boolean).join('\n')
-        || response.speak
-        || response.answer
-        || response.response
-        || 'No answer returned.'
-      );
+      const displayParts = [response.display, response.display_roman]
+        .map(part => cleanOcrText(part || ''))
+        .filter((part, idx, arr) => part && arr.indexOf(part) === idx);
+      const displayText = displayParts.length
+        ? displayParts.join('\n')
+        : cleanOcrText(response.answer || response.response || 'No answer returned.');
+
       answers.unshift({
         q: question,
         answer: displayText,
         speakText: speakText || displayText,
         lang: language,
-        sources: response.sources || response.citations || []
+        sources: Array.isArray(response.sources) ? response.sources : (response.citations || [])
       });
       render();
       questionInput.value = '';
@@ -78,6 +91,36 @@ export function renderAsk(element, query) {
     }
   };
 
+  const toggleMic = () => {
+    if (!SR || !$('#mic')) return;
+    if (microphoneOn) {
+      microphoneRecognition?.stop();
+      return;
+    }
+    microphoneRecognition = new SR();
+    microphoneRecognition.lang = $('#lg').value;
+    microphoneRecognition.interimResults = false;
+    microphoneOn = true;
+    orbLive(true);
+    $('#mic').classList.add('rec');
+    microphoneRecognition.onresult = event => {
+      questionInput.value = event.results[0][0].transcript;
+      ask();
+    };
+    microphoneRecognition.onend = () => {
+      microphoneOn = false;
+      orbLive(false);
+      $('#mic')?.classList.remove('rec');
+    };
+    microphoneRecognition.onerror = () => {
+      microphoneOn = false;
+      orbLive(false);
+      $('#mic')?.classList.remove('rec');
+      toast('Could not hear you');
+    };
+    microphoneRecognition.start();
+  };
+
   $('#ask').onclick = ask;
   questionInput.addEventListener('keydown', event => {
     if (event.key === 'Enter') ask();
@@ -86,37 +129,30 @@ export function renderAsk(element, query) {
     questionInput.value = button.textContent;
     ask();
   });
+  if ($('#mic')) $('#mic').onclick = toggleMic;
 
-  if (SR && $('#mic')) {
-    let microphoneRecognition;
-    let microphoneOn = false;
-    $('#mic').onclick = () => {
-      if (microphoneOn) {
-        microphoneRecognition?.stop();
-        return;
-      }
-      microphoneRecognition = new SR();
-      microphoneRecognition.lang = $('#lg').value;
-      microphoneRecognition.interimResults = false;
-      microphoneOn = true;
-      orbLive(true);
-      $('#mic').classList.add('rec');
-      microphoneRecognition.onresult = event => {
-        questionInput.value = event.results[0][0].transcript;
-        ask();
-      };
-      microphoneRecognition.onend = () => {
-        microphoneOn = false;
-        orbLive(false);
-        $('#mic')?.classList.remove('rec');
-      };
-      microphoneRecognition.onerror = () => {
-        microphoneOn = false;
-        orbLive(false);
-        $('#mic')?.classList.remove('rec');
-        toast('Could not hear you');
-      };
-      microphoneRecognition.start();
-    };
-  }
+  const onKeyDown = event => {
+    const target = event.target;
+    const isTyping =
+      target instanceof HTMLElement &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable);
+
+    if (isTyping || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+    if (event.key.toLowerCase() === 'm') {
+      event.preventDefault();
+      toggleMic();
+    }
+  };
+
+  window.addEventListener('keydown', onKeyDown);
+
+  return () => {
+    window.removeEventListener('keydown', onKeyDown);
+    microphoneOn = false;
+    orbLive(false);
+    microphoneRecognition?.abort();
+  };
 }

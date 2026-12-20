@@ -13,6 +13,8 @@ const SCRIPT_MAP = {
   },
 };
 
+const NOT_FOUND_PHRASE = "I could not find that information in the saved notes.";
+
 function getSpeakTarget(language = "hi-IN") {
   const mapped = SCRIPT_MAP[language];
   if (mapped) {
@@ -37,7 +39,7 @@ function buildAskPrompt({ question, language = "hi-IN", matches = [] }) {
 
   return `You are SunoPadho / Setu, a helpful bilingual accessibility assistant for people with visual or hearing impairments.
 Answer the user's question using ONLY the context provided below.
-If the answer is not clearly present in the context, say clearly that you could not find that information in the saved notes.
+If the answer is not clearly present in the context, set "display" to "${NOT_FOUND_PHRASE}" and keep "speak" and "display_roman" aligned with that exact "not found" meaning rather than guessing or bringing in outside knowledge.
 
 Return ONLY valid JSON with these exact keys:
 - "speak": natural answer written in ${speakTarget} so browser text-to-speech (Web Speech API) pronounces it accurately
@@ -51,6 +53,7 @@ Question: ${question}`;
 }
 
 module.exports = {
+  NOT_FOUND_PHRASE,
   getSpeakTarget,
   buildContextBlock,
   buildAskPrompt,

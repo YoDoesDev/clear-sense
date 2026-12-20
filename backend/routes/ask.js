@@ -4,6 +4,17 @@ const { ai, embedText, GENERATION_MODEL } = require("../middleware-and-services/
 const { buildAskPrompt } = require("../data/prompt");
 
 const router = express.Router();
+const MIN_SOURCE_SIMILARITY = 0.45;
+
+function isNotFoundAnswer(parsed) {
+  const combined = `${parsed.display || ""} ${parsed.speak || ""}`.toLowerCase();
+  return (
+    combined.includes("could not find") ||
+    combined.includes("not found") ||
+    combined.includes("no information in the saved notes") ||
+    combined.includes("not in the saved notes")
+  );
+}
 
 router.post("/ask", async (req, res) => {
   try {
@@ -62,6 +73,18 @@ router.post("/ask", async (req, res) => {
       };
     }
 
+    const notFound = isNotFoundAnswer(parsed);
+    const filteredSources = notFound
+      ? []
+      : (matches || [])
+          .filter((m) => typeof m.similarity !== "number" || m.similarity >= MIN_SOURCE_SIMILARITY)
+          .map((m) => ({
+            document_id: m.document_id,
+            chunk_index: m.chunk_index,
+            similarity: m.similarity,
+            content: m.content,
+          }));
+
     return res.json({
       status: "success",
       language,
@@ -69,12 +92,7 @@ router.post("/ask", async (req, res) => {
       speak: parsed.speak ?? "",
       display_roman: parsed.display_roman ?? "",
       display: parsed.display ?? "",
-      sources: (matches || []).map((m) => ({
-        document_id: m.document_id,
-        chunk_index: m.chunk_index,
-        similarity: m.similarity,
-        content: m.content,
-      })),
+      sources: filteredSources,
     });
   } catch (err) {
     console.error("[POST /api/ask]", err);
