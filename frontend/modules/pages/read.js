@@ -11,14 +11,59 @@ import { listenBtn } from '../services/speech.js';
 export function renderRead(element) {
   let file = null;
   let mode = 'file';
+  let currentPlay = null;
 
-  element.innerHTML = head('Read it for me', 'Upload a photo or PDF (up to 12 MB), or paste text. We extract it, save it, and read it aloud.') + `<div class="hero">${orb()}<p class="mute">Shortcuts: <kbd>M</kbd> speak a question · <kbd>L</kbd> listen · <kbd>S</kbd> stop</p></div>
+  element.innerHTML = head('Read it for me', 'Upload a photo or PDF (up to 12 MB), or paste text. We extract it, save it, and read it aloud.') + `<div class="hero">${orb()}<p class="mute">Shortcuts: <kbd>L</kbd> listen · <kbd>S</kbd> stop</p></div>
   <div class="card glass"><div class="tabs" role="tablist"><button role="tab" data-m="file" aria-selected="true">Photo / PDF</button><button role="tab" data-m="text" aria-selected="false">Paste text</button></div>
   <div id="p-file"><div class="drop" id="drop"><p><strong>Drop a file here</strong> or choose one</p>
     <div class="row" style="justify-content:center"><label class="btn" style="margin:0">Choose file<input id="f" type="file" accept="image/*,application/pdf" hidden></label><label class="btn g" style="margin:0">Take photo<input id="cam" type="file" accept="image/*" capture="environment" hidden></label></div><div id="prev"></div></div></div>
   <div id="p-text" hidden><label for="raw">Text</label><textarea id="raw" placeholder="Paste or type text to save and read aloud"></textarea></div>
   <div class="row"><div class="grow"><label for="ti">Title (optional)</label><input type="text" id="ti"></div><div><label for="lg">Language of the document</label><select id="lg">${langOpts(cfg().lang)}</select></div></div>
   <p></p><button id="go" class="big">${I.read} Read it</button><div id="msg"></div></div><div id="res"></div>`;
+
+  const stopReading = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    const listenEl = $('#ls');
+    if (listenEl && listenEl.dataset.speaking) {
+      delete listenEl.dataset.speaking;
+    }
+  };
+
+  const triggerListen = () => {
+    const listenEl = $('#ls');
+    if (listenEl) {
+      listenEl.click();
+    } else if (typeof currentPlay === 'function') {
+      currentPlay();
+    }
+  };
+
+  const onKeyDown = event => {
+    const target = event.target;
+    const isTyping =
+      target instanceof HTMLElement &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable);
+
+    if (isTyping || event.metaKey || event.ctrlKey || event.altKey || event.repeat) {
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    if (key === 'l') {
+      event.preventDefault();
+      triggerListen();
+    } else if (key === 's') {
+      event.preventDefault();
+      stopReading();
+    }
+  };
+
+  window.addEventListener('keydown', onKeyDown);
 
   const pick = selected => {
     if (!selected) return;
@@ -107,8 +152,14 @@ export function renderRead(element) {
     $('#res').innerHTML = `<div class="card"><div class="row"><h2 class="grow">${esc(document.title)}</h2><span class="tag ${document.source_type}">${document.source_type}</span></div><p class="mute">Saved in ${document.chunks} searchable part${document.chunks === 1 ? '' : 's'}.</p><div class="out" id="txt" lang="${document.language.slice(0, 2)}">${esc(document.text)}</div><p></p>
     <div class="row"><button id="ls"></button><button class="g" id="cp">Copy text</button><a class="btn" href="#ask?doc=${document.id}">${I.ask} Ask about this</a></div></div>`;
     const play = listenBtn($('#ls'), () => document.text, () => document.language);
+    currentPlay = play;
     $('#cp').onclick = () => navigator.clipboard.writeText(document.text).then(() => toast('Copied'));
     $('#res').scrollIntoView({ behavior: 'smooth' });
     if (cfg().auto) play();
   }
+
+  return () => {
+    window.removeEventListener('keydown', onKeyDown);
+    stopReading();
+  };
 }
