@@ -8,7 +8,7 @@ const askRoute = require("./routes/ask");
 const transcribeRoute = require("./routes/transcribe");
 const saveTranscriptRoute = require("./routes/saveTranscript");
 
-const { requestLogger, logsEndpoint } = require("./middelware-and-services/logger");
+const { requestLogger, logsEndpoint } = require("./middleware-and-services/logger");
 
 dotenv.config();
 
