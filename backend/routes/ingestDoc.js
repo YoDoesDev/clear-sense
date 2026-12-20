@@ -19,14 +19,13 @@ async function extractTextFromFile(buffer, mimeType) {
           mimeType,
         },
       },
-      [
-        "Extract ONLY the text visibly written in this image or document.",
-        "Do NOT guess, assume, auto-complete, or invent words, names, items, or numbers that are not clearly legible.",
-        "If a word, character, or number is blurry, faint, or ambiguous, mark it as [unclear] instead of guessing.",
-        "Preserve lines, headings, dates, lists, and numbers in order without summarizing or adding commentary.",
-        "Return only the extracted text.",
-      ].join(" "),
+      "Transcribe every line and number from this image literally. Use [unclear] for any word or character whose strokes are ambiguous or not clearly legible.",
     ],
+    config: {
+      temperature: 0,
+      systemInstruction:
+        "You are a literal handwriting transcriber. Never guess, infer, or substitute words based on context or memory. If any part of a word, name, item, or number is unclear or ambiguous in the image, output [unclear] for that part. Preserve line breaks and numbers as written, and return only the transcription.",
+    },
   });
 
   return (response.text || "").trim();
