@@ -141,6 +141,39 @@ body[data-theme="dark"] .err {
   color: #FECACA;
   border: 1px solid rgba(254, 202, 202, .25);
 }
+
+body[data-theme="dark"] .mode {
+  background: var(--bg2);
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+
+body[data-theme="dark"] .mode p {
+  color: var(--mute);
+}
+
+body[data-theme="dark"] .mode::after {
+  opacity: .16;
+}
+
+body[data-theme="dark"] .tag {
+  background: var(--bg2);
+  border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: var(--raise-s);
+}
+
+body[data-theme="dark"] .tag:not(.image):not(.transcript) {
+  color: #60A5FA;
+}
+
+body[data-theme="dark"] .tag.image {
+  color: #FBBF24;
+}
+
+body[data-theme="dark"] .tag.transcript {
+  color: #2DD4BF;
+}
+
 * {
   box-sizing: border-box
 }
