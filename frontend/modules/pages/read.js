@@ -6,7 +6,7 @@ import { busy, cleanOcrText } from '../core/format.js';
 import { I } from '../components/icons.js';
 import { head } from '../components/page-header.js';
 import { orb, toast } from '../components/ui.js';
-import { listenBtn } from '../services/speech.js';
+import { listenBtn, tts } from '../services/speech.js';
 
 export function renderRead(element) {
   let file = null;
@@ -22,19 +22,19 @@ export function renderRead(element) {
   <p></p><button id="go" class="big">${I.read} Read it</button><div id="msg"></div></div><div id="res"></div>`;
 
   const stopReading = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    tts.stop();
     const listenEl = $('#ls');
-    if (listenEl && listenEl.dataset.speaking) {
-      delete listenEl.dataset.speaking;
+    if (listenEl && listenEl.getAttribute('aria-pressed') === 'true') {
+      listenEl.click();
     }
   };
 
   const triggerListen = () => {
     const listenEl = $('#ls');
     if (listenEl) {
-      listenEl.click();
+      if (listenEl.getAttribute('aria-pressed') !== 'true') {
+        listenEl.click();
+      }
     } else if (typeof currentPlay === 'function') {
       currentPlay();
     }
