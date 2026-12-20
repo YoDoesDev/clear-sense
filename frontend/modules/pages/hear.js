@@ -51,13 +51,33 @@ export function renderHear(element) {
   };
 
   let lastHit = 0;
+  const triggerAlert = matchedKeyword => {
+    lastHit = Date.now();
+    document.body.classList.remove('flash');
+    void document.body.offsetWidth;
+    document.body.classList.add('flash');
+
+    const canVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+    if (canVibrate) {
+      try {
+        navigator.vibrate([200, 100, 200]);
+      } catch {}
+    }
+
+    toast(
+      canVibrate
+        ? `Heard “${matchedKeyword}”`
+        : `Heard “${matchedKeyword}” (vibration unavailable on this device)`
+    );
+    setTimeout(() => document.body.classList.remove('flash'), 2800);
+  };
+
   const check = text => {
-    const keyword = $('#kw').value.trim().toLowerCase();
-    if (keyword && text.toLowerCase().includes(keyword) && Date.now() - lastHit > 4000) {
-      lastHit = Date.now();
-      document.body.classList.add('flash');
-      navigator.vibrate?.([200, 100, 200]);
-      setTimeout(() => document.body.classList.remove('flash'), 2800);
+    const rawKeyword = $('#kw').value.trim();
+    const keyword = rawKeyword.toLowerCase();
+    if (!keyword || !text) return;
+    if (text.toLowerCase().includes(keyword) && Date.now() - lastHit > 4000) {
+      triggerAlert(rawKeyword);
     }
   };
 
