@@ -68,7 +68,7 @@ const tts = {
   speak(text, lang, done) {
     this.stop();
     const me = ++this.id;
-    const parts = (String(text || '').match(/[^.!?।\n]+[.!?।]*/g) || [String(text || '')])
+    const parts = (String(text || '').match(/[^.!?।\n]+[.!?।]*/g) || [String(text || '')]);
     let i = 0;
     const next = () => {
       if (me !== this.id) return;
@@ -102,6 +102,25 @@ function listenBtn(btn, getText, getLang) {
     tts.speak(getText(), getLang(), () => set(false)); };
 }
 
+/* ---------- input diagnostics ---------- */
+function attachInputDiagnostics(input, label) {
+  if (!input || input.dataset.csDiag) return;
+  input.dataset.csDiag = '1';
+  ['keydown', 'beforeinput', 'input'].forEach(ev => {
+    input.addEventListener(ev, e => {
+      if (ev === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return;
+      console.debug(`[ClearSense ${label}] ${ev}`, {
+        key: e.key,
+        inputType: e.inputType,
+        data: e.data,
+        isTrusted: e.isTrusted,
+        defaultPrevented: e.defaultPrevented,
+        activeId: document.activeElement?.id || null,
+        value: input.value
+      });
+    });
+  });
+}
 
 /* ---------- pages ---------- */
 const pages = {};
@@ -196,7 +215,7 @@ pages.read = el => {
     finally { clearInterval(tm);
       busy(b, false); }
   };
-  
+
   function showResult(d) {
     $('#res').innerHTML = `<div class="card"><div class="row"><h2 class="grow">${esc(d.title)}</h2><span class="tag ${d.source_type}">${d.source_type}</span></div><p class="mute">Saved in ${d.chunks} searchable part${d.chunks === 1 ? '' : 's'}.</p><div class="out" id="txt" lang="${d.language.slice(0, 2)}">${esc(d.text)}</div><p></p>
     <div class="row"><button id="ls"></button><button class="g" id="cp">Copy text</button><a class="btn" href="#ask?doc=${d.id}">${I.ask} Ask about this</a></div></div>`;
@@ -226,12 +245,14 @@ pages.hear = el => {
     <label for="ai">Action items (optional, one per line)</label><textarea id="ai" style="min-height:70px"></textarea><p></p>
     <div class="row"><button id="sv">Save to Clear Sense</button><button class="g" id="dl">Download .txt</button><button class="g" id="cl">Clear</button></div><div id="msg"></div></div>`;
   const caps = $('#caps'),
+    rp = $('#rp'),
     text = () => finals.join('\n');
+  attachInputDiagnostics(rp, 'rp');
   const show = t => { const b = $('#say');
     b.hidden = false;
     b.textContent = t; };
-  $('#rs').onclick = () => $('#rp').value.trim() && show($('#rp').value.trim());
-  $('#rp').onkeydown = e => e.key === 'Enter' && $('#rs').click();
+  $('#rs').onclick = () => rp.value.trim() && show(rp.value.trim());
+  rp.addEventListener('keydown', e => { if (e.key === 'Enter') $('#rs').click(); });
   el.querySelectorAll('.qp').forEach(b => b.onclick = () => show(b.textContent));
   $('#kw').oninput = e => $('#kws').textContent = e.target.value.trim() ? 'Listening for “' + e.target.value.trim() + '”' : 'Alert off';
   let lastHit = 0;
@@ -340,6 +361,7 @@ pages.hear = el => {
     rec && rec.abort();
     mr && mr.state !== 'inactive' && mr.stop(); };
 };
+
 pages.ask = (el, q) => {
   const d = docs(),
     pre = q.get('doc'),
@@ -349,6 +371,8 @@ pages.ask = (el, q) => {
   <div><label for="lg" style="margin-top:0">Answer language</label><select id="lg">${langOpts(cfg().lang)}</select></div></div>
   <label for="q">Your question</label><div class="row"><input class="grow" type="text" id="q" placeholder="e.g. What is the due date? / अंतिम तारीख क्या है?">${SR ? `<button class="g" id="mic" aria-label="Speak your question">${I.mic}</button>` : ''}<button id="ask">${I.ask} Ask</button></div>
   <p></p><div class="row">${['Summarize this in simple words', 'What are the important dates and amounts?', 'What do I need to do next?'].map(s => `<button class="g sg">${s}</button>`).join('')}</div></div><div id="out"></div>`;
+  const qInput = $('#q');
+  attachInputDiagnostics(qInput, 'q');
   const render = () => {
     $('#out').innerHTML = answers.map((a, i) => `<div class="card ans"><p class="q">${esc(a.q)}</p><p class="speak" lang="${a.lang.slice(0, 2)}">${esc(a.answer)}</p><div class="row"><button class="pl" data-i="${i}"></button><button class="g cp" data-i="${i}">Copy</button></div>${a.sources?.length ? `<details style="margin-top:.8rem"><summary>Sources (${a.sources.length})</summary>${a.sources.map(s => `<div class="src"><strong>${esc(s.title || s.source_type || 'Source')}</strong><p class="mute">${esc(s.content || s.text || '')}</p></div>`).join('')}</details>` : ''}</div>`).join('');
     el.querySelectorAll('.pl').forEach(btn => {
@@ -358,139 +382,7 @@ pages.ask = (el, q) => {
     el.querySelectorAll('.cp').forEach(btn => btn.onclick = () => navigator.clipboard.writeText(answers[+btn.dataset.i].answer).then(() => toast('Copied')));
   };
   const ask = async () => {
-    const question = $('#q').value.trim();
+    const question = qInput.value.trim();
     if (!question) return toast('Type or speak a question');
     const sc = $('#sc').value,
       language = $('#lg').value;
-    const body = { question, language, documentId: sc.startsWith('doc:') ? sc.slice(4) : null, sourceType: sc.startsWith('type:') ? sc.slice(5) : null };
-    const b = $('#ask');
-    busy(b, true, 'Thinking…');
-    try {
-      const r = await api('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const answer = r.answer || r.response || 'No answer returned.';
-      answers.unshift({ q: question, answer, lang: language, sources: r.sources || r.citations || [] });
-      render();
-      $('#q').value = '';
-      if (cfg().auto) tts.speak(answer, language);
-    } catch (e) { toast(e.message); }
-    finally { busy(b, false); }
-  };
-  $('#ask').onclick = ask;
-  $('#q').onkeydown = e => e.key === 'Enter' && ask();
-  el.querySelectorAll('.sg').forEach(b => b.onclick = () => { $('#q').value = b.textContent;
-    ask(); });
-  if (SR && $('#mic')) {
-    let mrec, mon = false;
-    $('#mic').onclick = () => {
-      if (mon) { mrec?.stop(); return; }
-      mrec = new SR();
-      mrec.lang = $('#lg').value;
-      mrec.interimResults = false;
-      mon = true;
-      orbLive(true);
-      $('#mic').classList.add('rec');
-      mrec.onresult = e => { $('#q').value = e.results[0][0].transcript;
-        ask(); };
-      mrec.onend = () => { mon = false;
-        orbLive(false);
-        $('#mic')?.classList.remove('rec'); };
-      mrec.onerror = () => { mon = false;
-        orbLive(false);
-        $('#mic')?.classList.remove('rec');
-        toast('Could not hear you'); };
-      mrec.start();
-    };
-  }
-};
-
-pages.library = el => {
-  const list = docs();
-  el.innerHTML = head('Library', 'Everything saved locally on this device.') + (list.length ? list.map(d => `<div class="card"><div class="row"><h2 class="grow">${esc(d.title)}</h2><span class="tag ${d.source_type}">${d.source_type}</span></div><p class="mute">${fmt(d.created_at)} · ${d.language}</p><div class="out" lang="${(d.language || 'en').slice(0, 2)}">${esc((d.text || '').slice(0, 500))}${(d.text || '').length > 500 ? '…' : ''}</div><p></p><div class="row"><button class="pl" data-id="${d.id}"></button><a class="btn" href="#ask?doc=${d.id}">${I.ask} Ask</a><button class="x dl" data-id="${d.id}">Delete</button></div></div>`).join('') : `<div class="card empty">${orb()}<h2>Nothing saved yet</h2><p class="mute">Read a document or save a transcript to see it here.</p><a class="btn" href="#read">Go to Listen</a></div>`);
-  el.querySelectorAll('.pl').forEach(btn => {
-    const d = list.find(x => x.id === btn.dataset.id);
-    if (d) listenBtn(btn, () => d.text, () => d.language || cfg().lang);
-  });
-  el.querySelectorAll('.dl').forEach(btn => btn.onclick = () => {
-    delDoc(btn.dataset.id);
-    toast('Deleted');
-    pages.library(el);
-  });
-};
-
-/* ---------- settings ---------- */
-function openSettings() {
-  const c = cfg(),
-    dlg = $('#settings');
-  dlg.innerHTML = `<h2>Settings</h2>
-    <label for="s-api">Backend URL</label><input type="text" id="s-api" value="${esc(c.api)}">
-    <label for="s-lang">Default language</label><select id="s-lang">${langOpts(c.lang)}</select>
-    <label for="s-rate">Speech speed (${c.rate}x)</label><input type="range" id="s-rate" min="0.7" max="1.6" step="0.1" value="${c.rate}">
-    <label class="row" style="margin-top:.9rem;cursor:pointer"><input type="checkbox" id="s-auto" ${c.auto ? 'checked' : ''}><span>Read answers aloud automatically</span></label>
-    <p></p><div class="row"><button id="s-save">Save</button><button class="g" id="s-close">Cancel</button></div>`;
-  $('#s-save').onclick = () => {
-    LS.set('cfg', { api: $('#s-api').value.trim() || 'https://clear-sense.onrender.com', lang: $('#s-lang').value, size: 1, auto: $('#s-auto').checked, rate: +$('#s-rate').value });
-    dlg.close();
-    toast('Settings saved');
-    checkBackend();
-  };
-  $('#s-close').onclick = () => dlg.close();
-  dlg.showModal();
-}
-
-/* ---------- nav + router ---------- */
-const NAV = [
-  ['home', 'Home', I.home],
-  ['read', 'Listen', I.read],
-  ['hear', 'Caption', I.hear],
-  ['ask', 'Ask', I.ask],
-  ['library', 'Library', I.lib]
-];
-
-function drawNav(cur) {
-  const nav = $('#nav');
-  if (!nav) return;
-  nav.innerHTML = `<div class="in"><a class="brand" href="#home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#2563EB"/><circle cx="16" cy="16" r="6" fill="#fff"/><path d="M16 8v16M10 12v8M22 12v8" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/></svg><span>Clear Sense</span></a>
-    ${NAV.map(([id, label, icon]) => `<a class="l" href="#${id}" ${cur === id ? 'aria-current="page"' : ''}>${icon}<span>${label}</span></a>`).join('')}
-    <div class="pill"><div class="s"><span class="dot" id="bdot"></span><span id="btxt">Checking backend…</span></div></div></div>`;
-  checkBackend();
-}
-async function checkBackend() {
-  const dot = $('#bdot'),
-    txt = $('#btxt');
-  if (!dot || !txt) return;
-  try {
-    const r = await fetch(cfg().api.replace(/\/$/, '') + '/');
-    dot.className = 'dot ' + (r.ok ? 'on' : 'off');
-    txt.textContent = r.ok ? 'Backend online' : 'Backend error';
-  } catch {
-    dot.className = 'dot off';
-    txt.textContent = 'Backend offline';
-  }
-}
-
-let cleanup = null;
-
-function route() {
-  if (cleanup) { try { cleanup(); } catch {} cleanup = null; }
-  tts.stop();
-  const raw = (location.hash || '#home').slice(1);
-  const [name, qs] = raw.split('?');
-  const key = pages[name] ? name : 'home';
-  const main = $('#main');
-  setMode(getMode());
-  drawNav(key);
-  cleanup = pages[key](main, new URLSearchParams(qs || '')) || null;
-  const g = $('#gear');
-  if (g) g.onclick = openSettings;
-  main?.focus();
-}
-
-window.addEventListener('hashchange', route);
-window.addEventListener('keydown', e => {
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-  const k = e.key.toLowerCase();
-  if (k === 's') tts.stop();
-  if (k === 'l') $('#ls')?.click();
-  if (k === 'm') $('#mic')?.click();
-});
-route();
