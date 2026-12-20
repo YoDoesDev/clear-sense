@@ -24,8 +24,7 @@ export function renderHear(element) {
     `<div class="hero">${orb()}<p class="mute" id="orb-hint">The orb glows while Clear Sense is listening.</p></div>
   <div class="card glass"><div class="row"><div><label for="lg" style="margin-top:0">Spoken language</label><select id="lg">${langOpts(cfg().lang)}</select></div>
   <div><label for="sz" style="margin-top:0">Caption size</label><input id="sz" type="range" min="0.8" max="2.2" step="0.1" value="1"></div></div>
-  <p></p><div class="row"><button id="st" class="big">${I.mic} Start captions</button><span id="nsr" class="mute"></span></div>
-  <p class="mute" id="hear-status" role="status" aria-live="polite" hidden></p></div>
+  <p></p><div class="row"><button id="st" class="big">${I.mic} Start captions</button><span id="nsr" class="mute"></span></div></div>
   <div class="caps glass" id="caps" aria-live="polite" lang="hi"><p class="i">Captions will appear here…</p></div>
   <div class="grid2"><div class="card"><h2>Type to reply</h2><p class="mute">Show large text to the person you are talking with.</p><div class="row"><input class="grow" type="text" id="rp" placeholder="Type a message…"><button id="rs">Show</button></div><p></p>
     <div class="chips">${['Please speak slowly', 'Could you repeat that?', 'Please write it down', 'Thank you!'].map(text => `<button class="g qp">${text}</button>`).join('')}</div><div class="say glass" id="say" hidden></div></div></div>
@@ -37,13 +36,11 @@ export function renderHear(element) {
 
   const captions = $('#caps');
   const reply = $('#rp');
-  const statusEl = $('#hear-status');
   const transcript = () => finals.join('\n');
 
   const setStatus = message => {
     statusMessage = message || '';
-    statusEl.hidden = !statusMessage;
-    statusEl.textContent = statusMessage;
+    paint();
   };
 
   attachInputDiagnostics(reply, 'rp');
@@ -84,7 +81,7 @@ export function renderHear(element) {
     active = false;
     orbLive(false);
     interim = '';
-    if (!keepStatus) setStatus('');
+    if (!keepStatus) statusMessage = '';
 
     if (recorder) {
       const currentRecorder = recorder;
@@ -114,9 +111,9 @@ export function renderHear(element) {
   const handleMicBlocked = () => {
     const msg =
       'Microphone permission is blocked. Allow mic access in your browser settings and try Start captions again.';
-    setStatus(msg);
     toast('Microphone permission is blocked');
     stop({ abortRecorder: true, keepStatus: true });
+    setStatus(msg);
   };
 
   $('#st').onclick = async () => {
@@ -125,7 +122,7 @@ export function renderHear(element) {
     const language = $('#lg').value;
     captions.lang = language.slice(0, 2);
     interim = '';
-    setStatus('');
+    statusMessage = '';
     active = true;
     orbLive(true);
     $('#st').innerHTML = I.stop + ' Stop';
@@ -172,15 +169,15 @@ export function renderHear(element) {
             return;
           }
           if (event.error === 'audio-capture') {
-            setStatus('No microphone was detected on this device.');
             toast('No microphone detected');
             stop({ abortRecorder: true, keepStatus: true });
+            setStatus('No microphone was detected on this device.');
             return;
           }
           if (event.error !== 'no-speech' && event.error !== 'aborted') {
-            setStatus(`Speech recognition issue (${event.error}). Try again or use typed replies.`);
             toast('Caption error occurred');
             stop({ abortRecorder: true, keepStatus: true });
+            setStatus(`Speech recognition issue (${event.error}). Try again or use typed replies.`);
           }
         };
 
@@ -189,17 +186,17 @@ export function renderHear(element) {
         if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
           handleMicBlocked();
         } else {
-          setStatus('Could not start live captions in this browser.');
           toast('Could not start captions');
           stop({ abortRecorder: true, keepStatus: true });
+          setStatus('Could not start live captions in this browser.');
         }
       }
     } else {
       try {
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-          setStatus('Audio recording is not supported in this browser.');
           toast('Recording unavailable');
           stop({ keepStatus: true });
+          setStatus('Audio recording is not supported in this browser.');
           return;
         }
 
@@ -221,13 +218,11 @@ export function renderHear(element) {
           stream.getTracks().forEach(track => track.stop());
           if (!chunks.length) {
             setStatus('');
-            paint();
             return;
           }
 
           setStatus('Transcribing audio…');
           $('#st').disabled = true;
-          paint();
 
           const mimeType = mrInstance.mimeType || 'audio/webm';
           const formData = new FormData();
@@ -241,12 +236,12 @@ export function renderHear(element) {
               finals.push(result.transcript.trim());
               setStatus('');
             } else {
-              setStatus('Server transcription is not enabled yet.');
               toast('Server transcription is not enabled yet');
+              setStatus('Server transcription is not enabled yet.');
             }
           } catch (error) {
-            setStatus(error.message || 'Transcription failed.');
             toast(error.message || 'Transcription failed');
+            setStatus(error.message || 'Transcription failed.');
           } finally {
             $('#st').disabled = false;
             paint();
@@ -258,9 +253,9 @@ export function renderHear(element) {
         if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
           handleMicBlocked();
         } else {
-          setStatus('Microphone unavailable or blocked.');
           toast('Microphone unavailable');
           stop({ keepStatus: true });
+          setStatus('Microphone unavailable or blocked.');
         }
       }
     }
@@ -270,7 +265,6 @@ export function renderHear(element) {
     finals = [];
     interim = '';
     setStatus('');
-    paint();
   };
   $('#dl').onclick = () => {
     const link = document.createElement('a');
