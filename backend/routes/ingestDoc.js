@@ -19,12 +19,12 @@ async function extractTextFromFile(buffer, mimeType) {
           mimeType,
         },
       },
-      "Transcribe every line and number from this image literally. Use [unclear] for any word or character whose strokes are ambiguous or not clearly legible.",
+      "Transcribe each line literally. Only write a word if every stroke/character is unmistakably clear; if any character or word is messy, looped, or ambiguous, write [unclear] instead of a similar-looking word.",
     ],
     config: {
       temperature: 0,
       systemInstruction:
-        "You are a literal handwriting transcriber. Never guess, infer, or substitute words based on context or memory. If any part of a word, name, item, or number is unclear or ambiguous in the image, output [unclear] for that part. Preserve line breaks and numbers as written, and return only the transcription.",
+        "Strict OCR transcriber. Never infer or snap messy handwriting to common words (such as grocery or household items). If strokes are ambiguous or distorted, replace the uncertain word with [unclear]. Keep numbers and line order as seen. Output plain text only.",
     },
   });
 
