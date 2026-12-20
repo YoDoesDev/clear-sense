@@ -8,6 +8,14 @@ Zero-build web app (HTML/CSS/ES modules). Neomorphic surfaces + liquid-glass pan
 3. Different backend address? ⚙ Settings → Backend address.
 Use Chrome/Edge for live captions and voice input.
 
+## Structure
+- `app.js` — small ES-module entry point
+- `modules/core/` — DOM, storage, API, and formatting helpers
+- `modules/components/` — icons, navigation, page header, settings, and shared UI
+- `modules/services/` — speech synthesis and browser speech recognition
+- `modules/pages/` — Home, Listen, Caption, Ask, and Library renderers
+- `modules/router.js` — hash routing and page cleanup
+
 ## Two UI states (chosen on Home, switch any time in Settings)
 - **Mode 1 · Listen (blind / low vision, text → voice, amber):** Read (`POST /api/ingest-doc`) → read aloud; Ask (`POST /api/ask`) with voice input; spoken page guidance; shortcuts M (mic), L (listen), S (stop).
 - **Mode 2 · Caption (deaf / hard of hearing, voice → text, teal):** live captions (browser speech API), resizable captions, type-to-reply big-text panel with quick phrases, sound-word alert (flash + vibrate), save transcript (`POST /api/save-transcript`), download .txt.
