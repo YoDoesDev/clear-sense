@@ -2,11 +2,11 @@ import { $ } from '../core/dom.js';
 import { esc } from '../core/dom.js';
 import { api } from '../core/api.js';
 import { cfg, docs, langOpts } from '../core/storage.js';
-import { busy } from '../core/format.js';
+import { busy, cleanOcrText } from '../core/format.js';
 import { I } from '../components/icons.js';
 import { head } from '../components/page-header.js';
 import { orb, toast, orbLive } from '../components/ui.js';
-import { SR, tts, listenBtn, attachInputDiagnostics } from '../services/speech.js';
+import { SR, tts, listenBtn } from '../services/speech.js';
 
 export function renderAsk(element, query) {
   const saved = docs();
@@ -20,14 +20,13 @@ export function renderAsk(element, query) {
   <p></p><div class="row">${['Summarize this in simple words', 'What are the important dates and amounts?', 'What do I need to do next?'].map(text => `<button class="g sg">${text}</button>`).join('')}</div></div><div id="out"></div>`;
 
   const questionInput = $('#q');
-  attachInputDiagnostics(questionInput, 'q');
 
   const render = () => {
-    $('#out').innerHTML = answers.map((answer, index) => `<div class="card ans"><p class="q">${esc(answer.q)}</p><p class="speak" lang="${answer.lang.slice(0, 2)}">${esc(answer.answer)}</p><div class="row"><button class="pl" data-i="${index}"></button><button class="g cp" data-i="${index}">Copy</button></div>${answer.sources?.length ? `<details style="margin-top:.8rem"><summary>Sources (${answer.sources.length})</summary>${answer.sources.map(source => `<div class="src"><strong>${esc(source.title || source.source_type || 'Source')}</strong><p class="mute">${esc(source.content || source.text || '')}</p></div>`).join('')}</details>` : ''}</div>`).join('');
+    $('#out').innerHTML = answers.map((answer, index) => `<div class="card ans"><p class="q">${esc(answer.q)}</p><p class="speak" lang="${answer.lang.slice(0, 2)}">${esc(answer.answer)}</p><div class="row"><button class="pl" data-i="${index}"></button><button class="g cp" data-i="${index}">Copy</button></div>${answer.sources?.length ? `<details style="margin-top:.8rem"><summary>Sources (${answer.sources.length})</summary>${answer.sources.map(source => `<div class="src"><strong>${esc(source.title || source.source_type || 'Source')}</strong><p class="mute">${esc(cleanOcrText(source.content || source.text || ''))}</p></div>`).join('')}</details>` : ''}</div>`).join('');
 
     element.querySelectorAll('.pl').forEach(button => {
       const answer = answers[+button.dataset.i];
-      listenBtn(button, () => answer.answer, () => answer.lang);
+      listenBtn(button, () => answer.speakText || answer.answer, () => answer.lang);
     });
     element.querySelectorAll('.cp').forEach(button => {
       button.onclick = () => navigator.clipboard.writeText(answers[+button.dataset.i].answer).then(() => toast('Copied'));
@@ -53,16 +52,25 @@ export function renderAsk(element, query) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-      const answer = response.answer || response.response || 'No answer returned.';
+      const speakText = cleanOcrText(response.speak || response.display || response.answer || response.response || '');
+      const displayText = cleanOcrText(
+        response.display
+        || [response.speak, response.display_roman].filter(Boolean).join('\n')
+        || response.speak
+        || response.answer
+        || response.response
+        || 'No answer returned.'
+      );
       answers.unshift({
         q: question,
-        answer,
+        answer: displayText,
+        speakText: speakText || displayText,
         lang: language,
         sources: response.sources || response.citations || []
       });
       render();
       questionInput.value = '';
-      if (cfg().auto) tts.speak(answer, language);
+      if (cfg().auto && (speakText || displayText)) tts.speak(speakText || displayText, language);
     } catch (error) {
       toast(error.message);
     } finally {
