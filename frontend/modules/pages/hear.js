@@ -21,8 +21,7 @@ export function renderHear(element) {
   <p></p><div class="row"><button id="st" class="big">${I.mic} Start captions</button><span id="nsr" class="mute"></span></div></div>
   <div class="caps glass" id="caps" aria-live="polite" lang="hi"><p class="i">Captions will appear here…</p></div>
   <div class="grid2"><div class="card"><h2>Type to reply</h2><p class="mute">Show large text to the person you are talking with.</p><div class="row"><input class="grow" type="text" id="rp" placeholder="Type a message…"><button id="rs">Show</button></div><p></p>
-    <div class="chips">${['Please speak slowly', 'Could you repeat that?', 'Please write it down', 'Thank you!'].map(text => `<button class="g qp">${text}</button>`).join('')}</div><div class="say glass" id="say" hidden></div></div>
-  <div class="card"><h2>Sound-word alert</h2><p class="mute">Screen flashes and phone vibrates when this word is heard (e.g. your name).</p><input type="text" id="kw" placeholder="e.g. Rahul"><p></p><span class="tag" id="kws">Alert off</span></div></div>
+    <div class="chips">${['Please speak slowly', 'Could you repeat that?', 'Please write it down', 'Thank you!'].map(text => `<button class="g qp">${text}</button>`).join('')}</div><div class="say glass" id="say" hidden></div></div></div>
   <div class="card" id="save" hidden><h2>Save this conversation</h2>
     <label for="ti">Title</label><input type="text" id="ti" placeholder="e.g. Doctor visit, 19 Dec">
     <label for="su">Summary (optional)</label><textarea id="su" style="min-height:70px"></textarea>
@@ -44,42 +43,6 @@ export function renderHear(element) {
     if (event.key === 'Enter') $('#rs').click();
   });
   element.querySelectorAll('.qp').forEach(button => button.onclick = () => show(button.textContent));
-  $('#kw').oninput = event => {
-    $('#kws').textContent = event.target.value.trim()
-      ? 'Listening for “' + event.target.value.trim() + '”'
-      : 'Alert off';
-  };
-
-  let lastHit = 0;
-  const triggerAlert = matchedKeyword => {
-    lastHit = Date.now();
-    document.body.classList.remove('flash');
-    void document.body.offsetWidth;
-    document.body.classList.add('flash');
-
-    const canVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-    if (canVibrate) {
-      try {
-        navigator.vibrate([200, 100, 200]);
-      } catch {}
-    }
-
-    toast(
-      canVibrate
-        ? `Heard “${matchedKeyword}”`
-        : `Heard “${matchedKeyword}” (vibration unavailable on this device)`
-    );
-    setTimeout(() => document.body.classList.remove('flash'), 2800);
-  };
-
-  const check = text => {
-    const rawKeyword = $('#kw').value.trim();
-    const keyword = rawKeyword.toLowerCase();
-    if (!keyword || !text) return;
-    if (text.toLowerCase().includes(keyword) && Date.now() - lastHit > 4000) {
-      triggerAlert(rawKeyword);
-    }
-  };
 
   if (!SR) $('#nsr').textContent = 'Live captions are not supported in this browser — recording mode will be used (needs server transcription).';
   $('#sz').oninput = event => captions.style.setProperty('--cs', event.target.value);
@@ -123,7 +86,6 @@ export function renderHear(element) {
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const text = event.results[i][0].transcript;
           event.results[i].isFinal ? finals.push(text.trim()) : interim += text;
-          check(text);
         }
         paint();
       };
