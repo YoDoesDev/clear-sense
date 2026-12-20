@@ -9,7 +9,7 @@ if (!process.env.GEMINI_API_KEY) {
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-// Match this to your vector() dimension in Supabase (default: 768)
+// Keep this dimension synchronized with the Supabase vector and chunks schema.
 const EMBEDDING_MODEL = "gemini-embedding-2";
 const GENERATION_MODEL = "gemini-2.5-flash";
 

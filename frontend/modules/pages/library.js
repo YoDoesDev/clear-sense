@@ -7,6 +7,7 @@ import { head } from '../components/page-header.js';
 import { orb, toast } from '../components/ui.js';
 import { listenBtn } from '../services/speech.js';
 
+/** Render the browser-local saved-document cache. */
 export function renderLibrary(element) {
   const list = docs();
   element.innerHTML = head('Library', 'Everything saved locally on this device.') + (list.length

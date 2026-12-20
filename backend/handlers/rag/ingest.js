@@ -1,6 +1,7 @@
 const dal = require("../../handlers/data/dal");
 const { embedText } = require("../../middleware-and-services/gemini");
 
+/** Collapse whitespace before chunking and storing source text. */
 function normalizeText(text = "") {
   return String(text).replace(/\s+/g, " ").trim();
 }
@@ -23,6 +24,11 @@ function chunkText(text, chunkSizeWords = 150, overlapWords = 30) {
   return chunks;
 }
 
+/**
+ * Persist a source document and its overlapping text chunks.
+ * Each chunk is embedded independently so vector retrieval can return precise
+ * excerpts instead of the entire source document.
+ */
 async function ingest({
   title,
   sourceType = "document", // 'document' | 'image' | 'transcript'

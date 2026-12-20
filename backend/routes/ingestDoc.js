@@ -6,9 +6,13 @@ const { ingest } = require("../handlers/rag/ingest");
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 12 * 1024 * 1024 }, // 12 MB
+  limits: { fileSize: 12 * 1024 * 1024 },
 });
 
+/**
+ * Use Gemini multimodal OCR with a conservative transcription prompt.
+ * Ambiguous handwriting is marked instead of guessed.
+ */
 async function extractTextFromFile(buffer, mimeType) {
   const response = await ai.models.generateContent({
     model: GENERATION_MODEL,

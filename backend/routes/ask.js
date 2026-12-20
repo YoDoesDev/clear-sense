@@ -4,8 +4,12 @@ const { ai, embedText, GENERATION_MODEL } = require("../middleware-and-services/
 const { buildAskPrompt } = require("../data/prompt");
 
 const router = express.Router();
+// Citations below this cosine-similarity threshold are too weak to be useful.
 const MIN_SOURCE_SIMILARITY = 0.45;
 
+/**
+ * Detect model-generated no-information answers so citations are withheld.
+ */
 function isNotFoundAnswer(parsed) {
   const combined = `${parsed.display || ""} ${parsed.speak || ""}`.toLowerCase();
   return (

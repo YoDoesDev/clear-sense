@@ -17,6 +17,8 @@ const pages = {
   library: renderLibrary
 };
 
+// The active page owns route-specific listeners and media resources. Cleanup is
+// invoked before navigation to prevent speech, keyboard, and microphone leaks.
 let cleanup = null;
 
 export function route() {

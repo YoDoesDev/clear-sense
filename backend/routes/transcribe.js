@@ -4,7 +4,8 @@ const multer = require("multer");
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() });
 
-// Mode 2: Fallback audio/video blob or file transcription via Gemini
+// Current fallback contract; replace the placeholder with a provider
+// implementation (Gemini or another speech-to-text service) when deployed.
 router.post("/transcribe", upload.single("audio"), async (req, res) => {
   try {
     res.json({

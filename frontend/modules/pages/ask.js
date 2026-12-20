@@ -8,6 +8,10 @@ import { head } from '../components/page-header.js';
 import { orb, toast, orbLive } from '../components/ui.js';
 import { SR, tts, listenBtn } from '../services/speech.js';
 
+/**
+ * Render grounded note Q&A, including optional document/source-type scopes,
+ * browser voice input, native-script speech, and source excerpts.
+ */
 export function renderAsk(element, query) {
   const saved = docs();
   const docTitleById = new Map(saved.map(d => [d.id, d.title]));
