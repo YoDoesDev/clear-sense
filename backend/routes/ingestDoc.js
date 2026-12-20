@@ -19,7 +19,13 @@ async function extractTextFromFile(buffer, mimeType) {
           mimeType,
         },
       },
-      "Extract all readable text from this file accurately. Preserve headings, lists, and numbers without summarizing. Return only the extracted text.",
+      [
+        "Extract ONLY the text visibly written in this image or document.",
+        "Do NOT guess, assume, auto-complete, or invent words, names, items, or numbers that are not clearly legible.",
+        "If a word, character, or number is blurry, faint, or ambiguous, mark it as [unclear] instead of guessing.",
+        "Preserve lines, headings, dates, lists, and numbers in order without summarizing or adding commentary.",
+        "Return only the extracted text.",
+      ].join(" "),
     ],
   });
 
