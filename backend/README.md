@@ -1,4 +1,4 @@
-# AccessBridge Backend
+# CleanSense Backend
 
 Backend service powering the **AccessBridge** accessibility prototype—supporting document/OCR text extraction, speech transcription fallback, saved-note storage, and grounded retrieval-augmented Q&A.
 
