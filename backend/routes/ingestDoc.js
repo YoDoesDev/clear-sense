@@ -28,7 +28,14 @@ async function extractTextFromFile(buffer, mimeType) {
     },
   });
 
-  return (response.text || "").trim();
+  const text = (response.text || "").trim();
+  const unclearCount = (text.match(/\[unclear\]/gi) || []).length;
+
+  if (unclearCount > 3) {
+    return "the document is unclear";
+  }
+
+  return text;
 }
 
 router.post("/ingest-doc", upload.single("file"), async (req, res) => {
