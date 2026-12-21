@@ -1,11 +1,18 @@
 const express = require("express");
-const dal = require("../handlers/data/dal");
 const { ingest } = require("../handlers/rag/ingest");
 
 const router = express.Router();
 
 router.post("/save-transcript", async (req, res) => {
   try {
+    const userId = req.userId;
+    if (!userId) {
+      return res.status(401).json({
+        status: "error",
+        message: "Unauthorized: missing user session.",
+      });
+    }
+
     const {
       title,
       transcript,
@@ -22,6 +29,7 @@ router.post("/save-transcript", async (req, res) => {
     }
 
     const result = await ingest({
+      userId,
       title,
       sourceType: "transcript",
       rawText: transcript,

@@ -4,6 +4,7 @@ const SCHEMAS = {
     primaryKey: "id",
     fields: {
       id: { type: "string", generated: true },
+      user_id: { type: "string", required: true },
       title: { type: "string", required: true },
       source_type: {
         type: "string",
@@ -23,6 +24,7 @@ const SCHEMAS = {
     primaryKey: "id",
     fields: {
       id: { type: "string", generated: true },
+      user_id: { type: "string", required: true },
       document_id: { type: "string", required: true },
       chunk_index: { type: "number", required: true },
       content: { type: "string", required: true },

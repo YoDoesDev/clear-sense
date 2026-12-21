@@ -22,6 +22,14 @@ function isNotFoundAnswer(parsed) {
 
 router.post("/ask", async (req, res) => {
   try {
+    const userId = req.userId;
+    if (!userId) {
+      return res.status(401).json({
+        status: "error",
+        message: "Unauthorized: missing user session.",
+      });
+    }
+
     const {
       question,
       language = "hi-IN",
@@ -41,8 +49,9 @@ router.post("/ask", async (req, res) => {
     // 1. Embed the user's question
     const queryEmbedding = await embedText(cleanQuestion);
 
-    // 2. Retrieve matching chunks from Supabase via DAL
+    // 2. Retrieve matching chunks from Supabase via DAL, scoped to req.userId
     const matches = await dal.matchChunks({
+      userId,
       queryEmbedding,
       matchThreshold: 0.3,
       matchCount: 4,

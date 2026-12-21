@@ -25,11 +25,12 @@ function chunkText(text, chunkSizeWords = 150, overlapWords = 30) {
 }
 
 /**
- * Persist a source document and its overlapping text chunks.
+ * Persist a source document and its overlapping text chunks scoped to `userId`.
  * Each chunk is embedded independently so vector retrieval can return precise
  * excerpts instead of the entire source document.
  */
 async function ingest({
+  userId,
   title,
   sourceType = "document", // 'document' | 'image' | 'transcript'
   rawText,
@@ -37,19 +38,27 @@ async function ingest({
   summary = null,
   actionItems = [],
 }) {
+  if (!userId) {
+    throw new Error("userId is required for ingestion.");
+  }
+
   const cleanedText = normalizeText(rawText);
   if (!title || !cleanedText) {
     throw new Error("Both title and non-empty rawText are required for ingestion.");
   }
 
-  const doc = await dal.set("documents", {
-    title,
-    source_type: sourceType,
-    language,
-    summary,
-    action_items: actionItems,
-    raw_text: cleanedText,
-  });
+  const doc = await dal.set(
+    "documents",
+    {
+      title,
+      source_type: sourceType,
+      language,
+      summary,
+      action_items: actionItems,
+      raw_text: cleanedText,
+    },
+    userId
+  );
 
   const textChunks = chunkText(cleanedText);
   const chunkRecords = [];
@@ -65,7 +74,7 @@ async function ingest({
     });
   }
 
-  const savedChunks = await dal.setMany("chunks", chunkRecords);
+  const savedChunks = await dal.setMany("chunks", chunkRecords, userId);
 
   return {
     document: doc,

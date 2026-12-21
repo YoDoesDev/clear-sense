@@ -45,6 +45,14 @@ async function extractTextFromFile(buffer, mimeType) {
 
 router.post("/ingest-doc", upload.single("file"), async (req, res) => {
   try {
+    const userId = req.userId;
+    if (!userId) {
+      return res.status(401).json({
+        status: "error",
+        message: "Unauthorized: missing user session.",
+      });
+    }
+
     const { title, language = "en-IN", rawText } = req.body || {};
     let extractedText = rawText ? String(rawText).trim() : "";
     let sourceType = "document";
@@ -77,6 +85,7 @@ router.post("/ingest-doc", upload.single("file"), async (req, res) => {
       "Scanned Document";
 
     const result = await ingest({
+      userId,
       title: docTitle,
       sourceType,
       rawText: extractedText,
