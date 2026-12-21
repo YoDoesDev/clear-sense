@@ -11,7 +11,7 @@ const transcribeRoute = require("./routes/transcribe");
 const saveTranscriptRoute = require("./routes/saveTranscript");
 
 const { requestLogger, logsEndpoint } = require("./middleware-and-services/logger");
-const { apiLimiter } = require("./middleware-and-services/rateLimiter");
+const { apiLimiter } = require("./middleware-and-services/ratelimit");
 
 dotenv.config();
 
