@@ -11,11 +11,15 @@ const transcribeRoute = require("./routes/transcribe");
 const saveTranscriptRoute = require("./routes/saveTranscript");
 
 const { requestLogger, logsEndpoint } = require("./middleware-and-services/logger");
+const { apiLimiter } = require("./middleware-and-services/rateLimiter");
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Needed behind Render's reverse proxy so req.ip reflects the real client IP
+app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(cors());
@@ -33,6 +37,9 @@ app.get("/", (req, res) => {
     message: "Backend is running.",
   });
 });
+
+// Apply rate limit before mounting feature routes under /api
+app.use("/api", apiLimiter);
 
 // Mount feature routes under /api
 app.use("/api", ingestDocRoute);
