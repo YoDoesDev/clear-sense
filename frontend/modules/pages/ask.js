@@ -1,5 +1,4 @@
-import { $ } from '../core/dom.js';
-import { esc } from '../core/dom.js';
+import { $, esc } from '../core/dom.js';
 import { api } from '../core/api.js';
 import { cfg, docs, langOpts } from '../core/storage.js';
 import { busy, cleanOcrText } from '../core/format.js';
@@ -89,7 +88,10 @@ export function renderAsk(element, query) {
       questionInput.value = '';
       if (cfg().auto && (speakText || displayText)) tts.speak(speakText || displayText, language);
     } catch (error) {
-      toast(error.message);
+      const message = error.status === 429
+        ? (error.message || 'Too many requests. Please wait a few minutes and try again.')
+        : (error.message || 'Something went wrong. Please try again.');
+      toast(message);
     } finally {
       busy(button, false);
     }

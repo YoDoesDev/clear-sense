@@ -1,5 +1,4 @@
-import { $ } from '../core/dom.js';
-import { esc } from '../core/dom.js';
+import { $, esc } from '../core/dom.js';
 import { api } from '../core/api.js';
 import { addDoc, cfg, langOpts } from '../core/storage.js';
 import { busy, cleanOcrText } from '../core/format.js';
@@ -145,7 +144,11 @@ export function renderRead(element) {
       addDoc(document);
       showResult(document);
     } catch (error) {
-      $('#msg').innerHTML = `<div class="err">${esc(error.message)}</div>`;
+      const message = error.status === 429
+        ? (error.message || 'Too many requests. Please wait a few minutes and try again.')
+        : (error.message || 'Something went wrong. Please try again.');
+      $('#msg').innerHTML = `<div class="err">${esc(message)}</div>`;
+      if (error.status === 429) toast(message);
     } finally {
       clearInterval(timer);
       busy(button, false);

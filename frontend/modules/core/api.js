@@ -13,7 +13,13 @@ export async function api(path, options = {}) {
 
   const result = await response.json().catch(() => ({}));
   if (!response.ok || result.status === 'error') {
-    throw new Error(result.message || 'Server error ' + response.status);
+    const fallback =
+      response.status === 429
+        ? 'Too many requests. Please wait a few minutes and try again.'
+        : 'Server error ' + response.status;
+    const err = new Error(result.error || result.message || fallback);
+    err.status = response.status;
+    throw err;
   }
   return result;
 }
